@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Add Slovenian text for translation suggestions and the host-facing toggle.
+  Hosts can use the locale through Rails I18n with no setup changes.
+
 ## [1.3.0] - 2026-11-17
 
 ### Added

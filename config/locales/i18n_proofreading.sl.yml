@@ -1,0 +1,18 @@
+sl:
+  i18n_proofreading:
+    pill: "Izboljšajte prevod"
+    start: "Izboljšajte prevod"
+    stop: "Končaj predlaganje (Esc)"
+    pill_active: "Končaj predlaganje (Esc)"
+    title: "Predlagajte popravek prevoda"
+    current_text: "Trenutno besedilo"
+    suggested_text: "Predlagano besedilo"
+    comment: "Komentar"
+    comment_placeholder: "Neobvezna opomba za razvijalce"
+    prior_title: "Predlogi v obravnavi"
+    cancel: "Prekliči"
+    save: "Pošlji predlog"
+    error_blank: "Vnesite predlog."
+    error_save: "Predloga ni bilo mogoče shraniti."
+    dashboard:
+      title: "I18nProofreading"

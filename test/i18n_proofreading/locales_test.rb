@@ -27,8 +27,8 @@ module I18nProofreading
     EN_FILE = File.join(LOCALES_DIR, 'i18n_proofreading.en.yml')
     EXPECTED_WIDGET_KEYS = widget_keys(EN_FILE)
 
-    test 'ships 25+ languages besides English' do
-      assert_operator FILES.size, :>=, 26
+    test 'ships 26+ languages besides English' do
+      assert_operator FILES.size, :>=, 27
     end
 
     test 'includes the host-facing toggle labels in English' do
