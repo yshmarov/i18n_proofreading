@@ -115,7 +115,7 @@ Everything is optional; a fresh install works with zero config in development. F
 | `mount_path` | `"/i18n_proofreading"` | Keep in sync with the `mount` line |
 | `on_submit` | no-op | Runs inline after save — Slack, email, a ticket |
 
-The tool's own UI ships in 26 languages, RTL mirrored, and follows system light/dark.
+The tool's own UI ships in 27 languages, RTL mirrored, and follows system light/dark.
 
 ### Common failure modes
 
@@ -149,7 +149,7 @@ bundle exec rubocop              # must be clean
 BUNDLE_GEMFILE=gemfiles/rails_7.1.gemfile bundle exec rake test   # 7.1, 7.2, 8.0, 8.1 in gemfiles/
 ```
 
-Layout: `app/` controller, `Suggestion`, dashboard views · `lib/i18n_proofreading/` config, middleware, the I18n marking backend, widget JS, seeds, engine · `lib/generators/i18n_proofreading/install/` the one generator · `config/locales/` 26 locales · `test/` minitest with `test/dummy` as the host app.
+Layout: `app/` controller, `Suggestion`, dashboard views · `lib/i18n_proofreading/` config, middleware, the I18n marking backend, widget JS, seeds, engine · `lib/generators/i18n_proofreading/install/` the one generator · `config/locales/` 27 locales · `test/` minitest with `test/dummy` as the host app.
 
 Conventions this codebase holds to — follow them rather than the first thing that works:
 

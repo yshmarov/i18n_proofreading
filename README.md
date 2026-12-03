@@ -66,7 +66,7 @@ works from any app that bundles it.
 | **Deps**       | None. Plain JS — no Tailwind, no Stimulus, no importmap, no build step |
 | **Layout**     | Auto-injected. Opt out and place the tag yourself if you prefer      |
 | **Auth**       | Lambdas over the raw request — Devise, Rails 8 auth, feature flags   |
-| **i18n**       | The tool's own UI ships in 26 languages, RTL mirrored                |
+| **i18n**       | The tool's own UI ships in 27 languages, RTL mirrored                |
 | **Theme**      | Follows system light/dark                                            |
 | **Turbo/CSP**  | Turbo Drive and strict nonce-based CSP (incl. `strict-dynamic`)      |
 
@@ -284,7 +284,7 @@ I18nProofreading::Suggestion.status_pending.newest_first  # scope per status
 
 The pill and popover speak the app's language — every string resolves through
 Rails I18n under `i18n_proofreading.*` and follows the language the page was
-rendered in (`<html lang>`, falling back to `I18n.locale`). 26 languages ship,
+rendered in (`<html lang>`, falling back to `I18n.locale`). 27 languages ship,
 missing keys fall back to English, and RTL locales render the popover
 right-to-left.
 
@@ -293,8 +293,8 @@ right-to-left.
 
 Arabic, Bengali, Bulgarian, Chinese (Simplified), Croatian, Dutch, English,
 French, German, Greek, Hindi, Indonesian, Italian, Japanese, Korean,
-Luxembourgish, Polish, Portuguese, Romanian, Russian, Spanish, Thai, Turkish,
-Ukrainian, Urdu, Vietnamese.
+Luxembourgish, Polish, Portuguese, Romanian, Russian, Slovenian, Spanish,
+Thai, Turkish, Ukrainian, Urdu, Vietnamese.
 
 Define the keys in your own locale files — yours win over the gem's:
 
