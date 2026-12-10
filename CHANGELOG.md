@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-11
+
+### Fixed
+
+- Dashboard text and badge colours reach 4.5:1 contrast in light and dark
+  mode. Light mode: muted text is darker (`#5f6673`), and so are the
+  success (`#15803d`) and warning (`#b45309`) fills behind white badge text.
+  Dark mode: the accent and status colours are lighter (`#60a5fa`, `#4ade80`,
+  `#fbbf24`, `#f87171`, `#9aa2ab`) and the text on them is dark, because the
+  same colours are also links and labels on the dark surface, and no single
+  shade passes in both places. Links inside running text are underlined.
+- The status tabs are no longer a second unnamed `nav` landmark, matching
+  the sibling gems. Placeholder text in the dark widget reaches 4.5:1.
+- Costs: the dark dashboard looks different. Primary buttons, the active
+  tab and badges are light with dark text where they were saturated with
+  white text. Badge text now comes from a new `--ip-on-fill` property
+  (white in light mode, `#111418` in dark); a host that restyles badges
+  through the `--ip-*` properties should set it too.
+
+## [1.3.1] - 2026-12-03
+
 ### Added
 
 - Add Slovenian text for translation suggestions and the host-facing toggle.

@@ -7,7 +7,7 @@
 
   <div class="dashboard-shell <%= 'has-selected' if @selected_suggestion %>">
     <aside class="dashboard-sidebar" aria-label="<%= t('i18n_proofreading.dashboard.suggestions', default: 'Suggestions') %>">
-      <nav class="tabs">
+      <div class="tabs">
         <% I18nProofreading::Suggestion::STATUSES.each do |status| %>
           <%= link_to suggestions_path(status: status, locale: @locale),
                       class: ('active' if status == @status) do %>
@@ -15,7 +15,7 @@
             <span class="count"><%= @counts.fetch(status, 0) %></span>
           <% end %>
         <% end %>
-      </nav>
+      </div>
 
       <% if @locales.many? %>
         <form class="filters" method="get">
