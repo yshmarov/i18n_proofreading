@@ -4,7 +4,7 @@ require 'test_helper'
 
 class I18nProofreadingTest < ActiveSupport::TestCase
   def request
-    @request ||= Rack::Request.new(Rack::MockRequest.env_for('/'))
+    @request ||= ActionDispatch::Request.new(Rack::MockRequest.env_for('/'))
   end
 
   test 'available? is true in an enabled environment when the gate passes' do

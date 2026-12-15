@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'rack'
+require 'action_dispatch'
 
 module I18nProofreading
   # Runs on every request to (1) flip key-marking on for the duration of the
@@ -15,7 +15,7 @@ module I18nProofreading
     end
 
     def call(env)
-      request = Rack::Request.new(env)
+      request = ActionDispatch::Request.new(env)
       available = I18nProofreading.available?(request)
 
       # "?i18n_proofreading=true|false" is a one-shot command, not a sticky URL state:
@@ -34,7 +34,7 @@ module I18nProofreading
 
       if available && PageScope.enabled?(request) && I18nProofreading.config.auto_inject &&
          html?(headers) && !request.xhr?
-        status, headers, body = inject(status, headers, body, marking, csp_nonce(env))
+        status, headers, body = inject(status, headers, body, marking, csp_nonce(request))
       end
 
       [status, headers, body]
@@ -63,19 +63,20 @@ module I18nProofreading
     # The request's CSP nonce, so the injected scripts run under a nonce-based
     # Content-Security-Policy. Reads the value Rails memoizes on the env, which is
     # the same nonce the CSP header uses. nil when the app sets no nonce.
-    def csp_nonce(env)
-      return nil unless defined?(ActionDispatch::Request)
-
-      ActionDispatch::Request.new(env).content_security_policy_nonce
+    def csp_nonce(request)
+      request.content_security_policy_nonce
     rescue StandardError
       nil
     end
 
+    # Not request.params: Rails memoizes those on the env, and a controller's
+    # param_encoding only applies if they are first read after routing.
     def toggle_override(request)
+      query = Rack::Utils.parse_query(request.query_string)
       param = I18nProofreading.config.toggle_param
-      return nil unless request.params.key?(param)
+      return nil unless query.key?(param)
 
-      %w[1 true on yes].include?(request.params[param].to_s.strip.downcase)
+      %w[1 true on yes].include?(Array(query[param]).last.to_s.strip.downcase)
     end
 
     def persist_choice(headers, desired)

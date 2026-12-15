@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-15
+
+### Fixed
+
+- `enabled` receives an `ActionDispatch::Request` on every call. The widget
+  middleware used to pass a plain `Rack::Request`, so a gate that read
+  `request.cookie_jar` or a signed cookie worked on the engine's own endpoints
+  and raised `NoMethodError` on every other page.
+- The Rails 8 authentication example in the README and the generated
+  initializer reads the signed `session_id` cookie that Rails' generator
+  writes. The old example looked for a cookie that generator never sets.
+- Costs: in a gate, `request.params` is now Rails' version, so a malformed
+  query raises `ActionController::BadRequest` there, not a `Rack` error. A
+  nested toggle parameter (`?i18n_proofreading[x]=1`) is ignored; it used to
+  turn suggest mode off.
+
 ## [1.3.3] - 2026-12-11
 
 ### Fixed

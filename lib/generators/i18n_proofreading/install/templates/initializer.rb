@@ -5,8 +5,8 @@ I18nProofreading.configure do |config|
   config.enabled_environments = %w[development staging]
 
   # Per-request gate on top of the environment check. Return false to hide the
-  # tool. Receives the Rack::Request — plug in an admin check, a feature flag, an
-  # IP allowlist, etc.
+  # tool. Receives the ActionDispatch::Request — plug in an admin check, a
+  # feature flag, an IP allowlist, etc.
   #
   # config.enabled = ->(request) { true }
 
@@ -31,17 +31,14 @@ I18nProofreading.configure do |config|
   # config.admin_layout = "admin/application"
 
   # Attribute a suggestion to a user (optional). Return an object responding to
-  # #id (ideally #email too), or nil. Receives the Rack::Request. You resolve the
-  # user however your app does — session, Warden, a token, etc.
+  # #id (ideally #email too), or nil. Receives the ActionDispatch::Request. You
+  # resolve the user however your app does — session, Warden, a token, etc.
   #
   # Devise / Warden:
   # config.current_user = ->(request) { request.env["warden"]&.user }
   #
   # Rails 8 built-in auth (bin/rails generate authentication):
-  # config.current_user = lambda do |request|
-  #   token = request.cookies["session_token"]
-  #   Session.find_signed(token)&.user if token
-  # end
+  # config.current_user = ->(request) { Session.find_by(id: request.cookie_jar.signed[:session_id])&.user }
 
   # How to label the author in the "already suggested" list.
   #
