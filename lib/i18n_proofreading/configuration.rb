@@ -14,8 +14,8 @@ module I18nProofreading
     attr_accessor :enabled_environments
 
     # Per-request gate, on top of the environment check. Return false to hide the
-    # tool for this request. Receives the Rack::Request. Plug in an admin check, a
-    # feature flag, an allowlist, etc.
+    # tool for this request. Receives the ActionDispatch::Request. Plug in an
+    # admin check, a feature flag, an allowlist, etc.
     attr_accessor :enabled
 
     # Per-request gate for the triage dashboard, which is read-only — browse and
@@ -47,7 +47,7 @@ module I18nProofreading
     attr_accessor :base_controller_class
 
     # Resolve the current user for attribution (optional). Return an object
-    # responding to #id, or nil. Receives the Rack::Request.
+    # responding to #id, or nil. Receives the ActionDispatch::Request.
     attr_accessor :current_user
 
     # Turn a resolved user into a short label shown in the "already suggested"

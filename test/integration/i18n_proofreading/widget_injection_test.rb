@@ -41,6 +41,26 @@ module I18nProofreading
       assert_not_includes response.body, 'data-i18n-proofreading-widget'
     end
 
+    test 'gates can read the session and signed cookies while a page is served' do
+      seen = []
+      I18nProofreading.config.enabled = lambda do |request|
+        seen << [request.class, request.cookie_jar.signed[:missing], request.session[:missing]]
+        true
+      end
+
+      get '/sample'
+
+      assert_includes response.body, 'data-i18n-proofreading'
+      assert_equal [[ActionDispatch::Request, nil, nil]], seen.uniq
+    end
+
+    test 'the toggle parameter still works when it is repeated or sits among nested ones' do
+      get '/sample?filter[a]=1&i18n_proofreading=false&i18n_proofreading=true'
+
+      assert_response :see_other
+      assert_match(/i18n_proofreading=1/, response.headers['Set-Cookie'].to_s)
+    end
+
     test 'turns suggest mode on via the toggle parameter, then redirects to the clean URL' do
       get '/sample', params: { i18n_proofreading: 'true' }
 

@@ -134,10 +134,7 @@ config.current_user    = ->(request) { request.env["warden"]&.user }
 config.authorize_admin = ->(request) { request.env["warden"]&.user&.admin? }
 
 # Rails 8 built-in auth (bin/rails generate authentication)
-config.current_user = lambda do |request|
-  token = request.cookies["session_token"]
-  Session.find_signed(token)&.user if token
-end
+config.current_user = ->(request) { Session.find_by(id: request.cookie_jar.signed[:session_id])&.user }
 
 # Ping me when a suggestion lands
 config.on_submit = ->(s) { SuggestionMailer.with(suggestion: s).created.deliver_later }
