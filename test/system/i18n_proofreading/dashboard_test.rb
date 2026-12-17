@@ -76,6 +76,7 @@ module I18nProofreading
     test 'the list picks up new suggestions without losing focus or the open one' do
       visit "/i18n_proofreading?suggestion_id=#{@suggestion.id}"
       assert_selector '.detail-panel'
+      assert_selector '.record-row'
       page.execute_script("document.querySelector('.record-row').focus()")
 
       create_suggestion(proposed_value: 'Just arrived')
