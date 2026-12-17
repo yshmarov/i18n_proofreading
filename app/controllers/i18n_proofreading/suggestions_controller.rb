@@ -1,37 +1,15 @@
 # frozen_string_literal: true
 
 module I18nProofreading
+  # The dashboard's pages. Each renders a shell — the host or gem layout, the
+  # dashboard's assets and a config block — that dashboard.js fills from
+  # QueueController, which does every read.
   class SuggestionsController < DashboardController
-    PER_PAGE = 50
+    # ?suggestion_id= selects one beside the list.
+    def index; end
 
-    # Public widget API is available-gated; the read-only dashboard is admin-gated.
-    before_action :set_suggestion, only: :show
-
-    # --- triage dashboard (admin) --------------------------------------------
-
-    def index
-      @status = Suggestion::STATUSES.include?(params[:status]) ? params[:status] : 'pending'
-      @locale = params[:locale].presence
-      @counts = Suggestion.group(:status).count
-      @locales = Suggestion.distinct.pluck(:locale).compact.sort
-
-      scope = Suggestion.where(status: @status)
-      scope = scope.where(locale: @locale) if @locale
-      @page = [params[:page].to_i, 1].max
-      rows = scope.newest_first.offset((@page - 1) * PER_PAGE).limit(PER_PAGE + 1).to_a
-      @more = rows.size > PER_PAGE
-      @suggestions = rows.first(PER_PAGE)
-
-      @selected_suggestion = Suggestion.find_by(id: params[:suggestion_id]) if params[:suggestion_id].present?
-    end
-
-    def show; end
-
-    # --- widget API (public) -------------------------------------------------
-
-    private
-
-    def set_suggestion
+    # 404s here, before any JavaScript runs, for an id that is not there.
+    def show
       @suggestion = Suggestion.find(params[:id])
     end
   end

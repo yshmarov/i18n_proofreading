@@ -1,10 +1,9 @@
 <% content_for :body_class, 'ip-show' %>
 
-<%= render layout: 'i18n_proofreading/shared/dashboard' do %>
+<%= render layout: 'i18n_proofreading/shared/dashboard',
+           locals: { dashboard: i18n_proofreading_dashboard_config('show', record_id: @suggestion.id) } do %>
   <p class="breadcrumb">
     <%= link_to t('i18n_proofreading.dashboard.title', default: 'I18nProofreading'), suggestions_path %>
     / #<%= @suggestion.id %>
   </p>
-
-  <%= render 'suggestion_panel', suggestion: @suggestion %>
 <% end %>

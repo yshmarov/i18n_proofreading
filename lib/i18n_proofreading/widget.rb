@@ -15,6 +15,7 @@ module I18nProofreading
     # app/assets/* directory, which would put this file in the host's asset
     # namespace as a bare "widget.js" and into its precompiled output.
     SOURCE = File.expand_path('widget.js', __dir__).freeze
+    DASHBOARD_SOURCE = File.expand_path('dashboard.js', __dir__).freeze
     DASHBOARD_STYLESHEET_SOURCE = File.expand_path('dashboard.css', __dir__).freeze
 
     # Right-to-left scripts, so the popover renders mirrored for those locales.
@@ -26,6 +27,10 @@ module I18nProofreading
         @javascript ||= File.read(SOURCE)
       end
 
+      def dashboard_javascript
+        @dashboard_javascript ||= File.read(DASHBOARD_SOURCE)
+      end
+
       def dashboard_stylesheet
         @dashboard_stylesheet ||= File.read(DASHBOARD_STYLESHEET_SOURCE)
       end
@@ -35,6 +40,10 @@ module I18nProofreading
       # has been caught ignoring must-revalidate on same-URL scripts.
       def fingerprint
         @fingerprint ||= Digest::MD5.hexdigest(javascript)
+      end
+
+      def dashboard_fingerprint
+        @dashboard_fingerprint ||= Digest::MD5.hexdigest(dashboard_javascript)
       end
 
       def dashboard_stylesheet_fingerprint

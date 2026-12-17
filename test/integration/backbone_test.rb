@@ -24,6 +24,7 @@ class BackboneTest < ActionDispatch::IntegrationTest
 
         assert_response :ok, "#{path} (layout #{layout.inspect}) did not render"
         assert_includes response.body, 'dashboard.css?v=', "#{path} is missing the stylesheet"
+        assert_includes response.body, 'dashboard.js?v=', "#{path} is missing the script"
         assert_includes response.body, 'class="ip-dashboard"', "#{path} is missing the scoping wrapper"
       end
     end
@@ -65,7 +66,9 @@ class BackboneTest < ActionDispatch::IntegrationTest
       assert_equal I18nProofreading::ApplicationController, controller.superclass,
                    "#{controller} must not inherit the host's base controller"
     end
-    assert_equal I18nProofreading::DashboardController, I18nProofreading::SuggestionsController.superclass
+    [I18nProofreading::SuggestionsController, I18nProofreading::QueueController].each do |controller|
+      assert_equal I18nProofreading::DashboardController, controller.superclass
+    end
   end
 
   test 'base_controller_class resolves a host class lazily, by name' do

@@ -17,7 +17,13 @@ module I18nProofreading
     # its own UI.
     SKIP = /(\A|\.)(number|date|time|datetime|support|i18n_proofreading)(\.|\z)|formats?\z/
 
+    MARKER = / ?#{LEFT}[^#{RIGHT}]*#{RIGHT}/
+
     class << self
+      def strip(text)
+        text.gsub(MARKER, '')
+      end
+
       def enabled?
         Thread.current[:i18n_proofreading_marking] || false
       end

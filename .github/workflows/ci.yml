@@ -87,4 +87,4 @@ jobs:
       - name: Run RuboCop
         run: bundle exec rubocop
       - name: Check widget syntax
-        run: node --check lib/i18n_proofreading/widget.js
+        run: node --check lib/i18n_proofreading/widget.js && node --check lib/i18n_proofreading/dashboard.js
