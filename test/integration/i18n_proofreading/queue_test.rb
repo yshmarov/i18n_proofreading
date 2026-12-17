@@ -24,6 +24,14 @@ module I18nProofreading
       response.parsed_body['token']
     end
 
+    # A host's uuid keys carry no order, so the list may not lean on ids.
+    test 'the list is newest first by time, whatever the ids say' do
+      newest = Suggestion.create!(locale: 'en', translation_key: 'a.b', proposed_value: 'newest')
+      older = Suggestion.create!(locale: 'en', translation_key: 'a.b', proposed_value: 'older', created_at: 1.day.ago)
+
+      assert_equal [newest, older], Suggestion.newest_first.to_a
+    end
+
     test 'every endpoint is behind authorize_admin' do
       suggestion = create_suggestion
       I18nProofreading.config.authorize_admin = ->(_request) { false }

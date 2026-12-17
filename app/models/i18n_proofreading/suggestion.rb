@@ -31,6 +31,7 @@ module I18nProofreading
               presence: true,
               inclusion: { in: ->(_) { I18nProofreading.config.available_locales.call.map(&:to_s) } }
 
-    scope :newest_first, -> { order(id: :desc) }
+    # By time, not by id: a host's uuid keys have no order.
+    scope :newest_first, -> { order(created_at: :desc, id: :desc) }
   end
 end

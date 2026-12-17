@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-17
+
+### Fixed
+
+- In an app that keys its tables with uuids, suggestions were listed in random
+  order, because "newest first" went by id. It now goes by when they were made.
+  Rows you imported with an older `created_at` now sort by it, with integer ids
+  too. No migration.
+
 ## [1.4.0] - 2026-12-17
 
 ### Changed
