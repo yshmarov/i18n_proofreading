@@ -5,4 +5,5 @@ Rails.application.routes.draw do
   get 'sample', to: 'sample#show'
   get 'sample/turbo.js', to: 'sample#turbo'
   post 'sample', to: 'sample#show'
+  get 'sample/data', to: 'sample#data'
 end

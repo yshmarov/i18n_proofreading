@@ -21,12 +21,16 @@ module I18nProofreading
       assert_response :forbidden
     end
 
-    test 'index lists suggestions for the selected status' do
-      admin!
-      create_suggestion(proposed_value: 'Pending wording')
-      create_suggestion(proposed_value: 'Applied wording', status: 'applied')
+    # The block dashboard.js reads, parsed.
+    def dashboard_config
+      JSON.parse(css_select('script[data-i18n-proofreading-dashboard]').first.text)
+    end
 
-      get '/i18n_proofreading/', params: { status: 'pending' }
+    test 'the index is a shell that dashboard.js fills' do
+      admin!
+      create_suggestion(proposed_value: 'Only in the JSON')
+
+      get '/i18n_proofreading/', params: { suggestion_id: 1, status: 'applied' }
 
       assert_response :ok
       assert_includes response.body, 'name="csp-nonce"'
@@ -34,21 +38,54 @@ module I18nProofreading
       assert_not_includes response.body, '<style>'
       assert_includes response.body, '<title>I18nProofreading</title>'
       assert_includes response.body, '<h1>I18nProofreading</h1>'
-      assert_includes response.body, 'Pending wording'
-      assert_includes response.body, 'suggestion_id='
-      assert_not_includes response.body, 'Applied wording'
+      assert_select '#ip-inbox:empty'
+      assert_select 'script[src^="/i18n_proofreading/dashboard.js?v="][nonce]'
+      assert_equal 'index', dashboard_config['mode']
+      assert_equal '/i18n_proofreading/dashboard', dashboard_config['api']
+      assert_equal '/i18n_proofreading', dashboard_config['index_path']
+      assert_equal 'Applied', dashboard_config.dig('strings', 'statuses', 'applied')
+      assert_not_includes response.body, 'Only in the JSON'
+    end
+
+    test 'the dashboard only reads, so its config carries no CSRF token' do
+      admin!
+
+      get '/i18n_proofreading/'
+
+      assert_not_includes dashboard_config.keys, 'csrf_token'
+    end
+
+    test 'a label cannot close the config block early' do
+      admin!
+      I18n.backend.eager_load! # or loading the files later would undo the override
+      I18n.backend.store_translations(:en, i18n_proofreading: { dashboard: { empty: '</script><b>' } })
+
+      get '/i18n_proofreading/'
+
+      assert_equal '</script><b>', dashboard_config.dig('strings', 'empty')
+      assert_not_includes response.body, '</script><b>'
+    ensure
+      I18n.reload!
+    end
+
+    test 'serves the dashboard script as a same-origin static asset' do
+      get '/i18n_proofreading/dashboard.js'
+
+      assert_response :ok
+      assert_equal 'text/javascript', response.media_type
+      assert_includes response.body, 'script[data-'
     end
 
     test 'dashboard can render inside a host admin layout' do
       admin!
       I18nProofreading.config.admin_layout = 'host_admin'
-      create_suggestion(proposed_value: 'Host layout wording')
 
       get '/i18n_proofreading/'
 
       assert_response :ok
       assert_includes response.body, 'data-host-admin-layout="i18n-proofreading"'
-      assert_includes response.body, 'Host layout wording'
+      assert_includes response.body, '<h1>I18nProofreading</h1>'
+      assert_select '#ip-inbox'
     end
 
     test 'serves the dashboard stylesheet as a same-origin static asset' do
@@ -60,67 +97,20 @@ module I18nProofreading
       assert_includes response.body, '.ip-show { min-height: 100vh; overflow: auto; }'
     end
 
-    test 'index defaults to pending and can switch to applied' do
+    test 'one suggestion has a page of its own, and an unknown one is a 404' do
       admin!
-      create_suggestion(proposed_value: 'Applied wording', status: 'applied')
-
-      get '/i18n_proofreading/'
-      assert_not_includes response.body, 'Applied wording'
-
-      get '/i18n_proofreading/', params: { status: 'applied' }
-      assert_includes response.body, 'Applied wording'
-    end
-
-    test 'index filters by locale' do
-      admin!
-      create_suggestion(locale: 'en', proposed_value: 'English wording')
-      create_suggestion(locale: 'fr', proposed_value: 'French wording')
-
-      get '/i18n_proofreading/', params: { status: 'pending', locale: 'fr' }
-
-      assert_includes response.body, 'French wording'
-      assert_not_includes response.body, 'English wording'
-    end
-
-    test 'renders the locale filter with a label and a submit button (works without JS / under a strict CSP)' do
-      admin!
-      create_suggestion(locale: 'en')
-      create_suggestion(locale: 'fr')
-
-      get '/i18n_proofreading/'
-
-      assert_includes response.body, '<label for="i18np-locale"'
-      assert_match(%r{<form class="filters"[^>]*>.*<button[^>]*>Filter</button>.*</form>}m, response.body)
-    end
-
-    test 'index can render a selected suggestion beside the list' do
-      admin!
-      suggestion = create_suggestion(old_value: 'Hello', proposed_value: 'Hi there',
-                                     comment: 'friendlier', author_label: 'translator@example.test')
-
-      get '/i18n_proofreading/', params: { suggestion_id: suggestion.id }
-
-      assert_response :ok
-      assert_includes response.body, 'dashboard-shell has-selected'
-      assert_includes response.body, 'record-row active'
-      assert_includes response.body, 'Hi there'
-      assert_includes response.body, 'translator@example.test'
-      assert_operator response.body.rindex('translator@example.test'), :<, response.body.rindex('Hi there')
-      assert_operator response.body.rindex('Hi there'), :<, response.body.rindex('friendlier')
-    end
-
-    test 'shows one suggestion independently' do
-      admin!
-      suggestion = create_suggestion(old_value: 'Hello', proposed_value: 'Hi there',
-                                     comment: 'friendlier')
+      suggestion = create_suggestion
 
       get "/i18n_proofreading/suggestions/#{suggestion.id}"
 
       assert_response :ok
       assert_includes response.body, 'ip-show"'
-      assert_includes response.body, 'sample.greeting'
-      assert_includes response.body, 'Hi there'
-      assert_includes response.body, 'friendlier'
+      assert_equal 'show', dashboard_config['mode']
+      assert_equal suggestion.id, dashboard_config['record_id']
+
+      get '/i18n_proofreading/suggestions/0'
+
+      assert_response :not_found
     end
 
     # The dashboard never writes to the host's locale files, so it deliberately
@@ -134,6 +124,12 @@ module I18nProofreading
       assert_response :not_found
 
       delete "/i18n_proofreading/suggestions/#{suggestion.id}"
+      assert_response :not_found
+
+      patch "/i18n_proofreading/dashboard/suggestions/#{suggestion.id}", params: { status: 'applied' }
+      assert_response :not_found
+
+      delete "/i18n_proofreading/dashboard/suggestions/#{suggestion.id}"
       assert_response :not_found
 
       assert_equal 'pending', suggestion.reload.status

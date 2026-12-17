@@ -2,6 +2,37 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-17
+
+### Changed
+
+- The dashboard is drawn in the browser by `dashboard.js` from JSON, the way
+  livechat's inbox is. It looks the same, at the same URLs (`/i18n_proofreading`,
+  `?status=&locale=&page=&suggestion_id=`, `/i18n_proofreading/suggestions/:id`),
+  and is still read-only. With these differences:
+  - Opening a suggestion, switching tabs and filtering by locale happen in
+    place, and Back and Forward walk through them.
+  - The queue picks up new suggestions by itself, every 15 seconds while the tab
+    is in front.
+  - Times are in the reader's own time zone and language.
+- Costs: the dashboard now needs JavaScript. The JSON it reads, under
+  `<mount>/dashboard/suggestions`, is private and may change in any release. The
+  widget's endpoints are untouched. No migration and no initializer change.
+
+### Fixed
+
+- Under a Content Security Policy without `unsafe-inline`, picking a locale in
+  the dashboard did nothing until **Filter** was pressed, because the select
+  submitted through an inline handler, which such a policy blocks.
+- In suggest mode, text a script renders no longer shows its `⟦key⟧` marker.
+  The widget strips markers from the page as it loads, so strings sent as JSON
+  (a JSON response, or a `<script type="application/json">` block, which is how
+  widgets and the livechat, ideasbugs, testimonials and product_tours dashboards
+  get their labels) kept theirs on screen. Those strings are now sent unmarked,
+  so they cannot be clicked to suggest a change.
+- `i18n_proofreading:seed_demo` ran twice per call, because the engine loaded
+  its task file on top of the copy Rails already loads from `lib/tasks`.
+
 ## [1.3.4] - 2026-12-16
 
 ### Fixed

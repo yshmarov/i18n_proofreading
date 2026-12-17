@@ -5,10 +5,15 @@ require 'action_dispatch'
 module I18nProofreading
   # Runs on every request to (1) flip key-marking on for the duration of the
   # request when a proofreader has the tool switched on, and (2) inject the widget
-  # into HTML responses so the host needs no layout changes. Both are strictly
+  # into HTML responses so the host needs no layout changes. Text a script will
+  # render later is unmarked on the way out (see #unmark). All are strictly
   # gated by I18nProofreading.available?, so nothing happens in a disabled environment.
   class Middleware
     COOKIE = 'i18n_proofreading'
+
+    # A JSON response, and a JSON block inside a page (a widget's config, say).
+    JSON_TYPE = %r{\Aapplication/(?:[\w.+-]+\+)?json\b}i
+    JSON_BLOCK = %r{<script\b[^>]*\btype=["']application/(?:[\w.+-]+\+)?json["'][^>]*>.*?</script>}mi
 
     def initialize(app)
       @app = app
@@ -31,6 +36,7 @@ module I18nProofreading
       Marking.enabled = marking && PageScope.enabled?(request)
 
       status, headers, body = @app.call(env)
+      status, headers, body = unmark(status, headers, body) if Marking.enabled?
 
       if available && PageScope.enabled?(request) && I18nProofreading.config.auto_inject &&
          html?(headers) && !request.xhr?
@@ -120,6 +126,25 @@ module I18nProofreading
     def normalize_locale(lang)
       available = I18n.available_locales.map(&:to_s)
       [lang, lang.tr('-', '_'), lang.split(/[-_]/).first].uniq.find { |c| available.include?(c) }&.to_sym
+    end
+
+    # The widget strips markers from the page as it loads, and never sees text a
+    # script puts there afterwards. So strings that travel as JSON lose their
+    # marker here: they cannot be clicked to suggest, but they read as written.
+    def unmark(status, headers, body)
+      json = content_type(headers).to_s.match?(JSON_TYPE)
+      return [status, headers, body] unless (json || html?(headers)) && body.respond_to?(:each)
+
+      text = +''.b
+      body.each { |part| text << part.to_s.b }
+      body.close if body.respond_to?(:close)
+      text.force_encoding(Encoding::UTF_8)
+      return [status, headers, [text]] unless text.valid_encoding? && text.include?(Marking::LEFT)
+
+      text = json ? Marking.strip(text) : text.gsub(JSON_BLOCK) { |block| Marking.strip(block) }
+      length = header_key(headers, 'content-length')
+      headers = headers.merge(length => text.bytesize.to_s) if length
+      [status, headers, [text]]
     end
 
     def content_type(headers)

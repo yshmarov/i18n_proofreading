@@ -39,6 +39,9 @@ class SampleController < ActionController::Base
             <% if (note = t("sample.empty_note").presence) %><p id="note"><%= note %></p><% end %>
             <p id="fallback"><%= t("sample.missing_title", default: "Fallback title") %></p>
           <% end %>
+          <% if params[:json_block] %>
+            <script type="application/json" id="labels"><%= raw json_escape({ greeting: t("sample.greeting") }.to_json) %></script>
+          <% end %>
           <% if params[:toggle_link] %>
             <a id="toggle" href="/sample?<%= request.query_parameters.except("i18n_proofreading").merge("i18n_proofreading" => cookies[:i18n_proofreading].blank?).to_query %>">Toggle</a>
           <% end %>
@@ -56,6 +59,11 @@ class SampleController < ActionController::Base
         </body>
       </html>
     ERB
+  end
+
+  # Labels a host's own script renders after the page has loaded.
+  def data
+    render json: { greeting: t('sample.greeting') }
   end
 
   # Serve the real Turbo browser code only for system-test fixtures; the engine

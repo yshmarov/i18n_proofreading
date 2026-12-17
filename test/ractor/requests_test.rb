@@ -118,7 +118,7 @@ class RactorRequestsTest < Minitest::Test
 
   def test_assets_and_dashboard_render_in_non_main_ractors
     2.times do
-      %w[widget.js dashboard.css].reject(&:empty?).each do |asset|
+      %w[widget.js dashboard.js dashboard.css].reject(&:empty?).each do |asset|
         status, headers, body = request('GET', "/i18n_proofreading/#{asset}")
         assert_equal 200, status, body
         refute_empty body
@@ -128,7 +128,23 @@ class RactorRequestsTest < Minitest::Test
       assert_equal 403, status, body
       status, _, body = request('GET', '/i18n_proofreading', headers: { 'HTTP_X_ADMIN' => 'yes' })
       assert_equal 200, status, body
+      status, _, body = request('GET', '/i18n_proofreading/dashboard/suggestions')
+      assert_equal 403, status, body
     end
+  end
+
+  def test_the_dashboard_reads_suggestions_in_a_worker_ractor
+    record = I18nProofreading::Suggestion.create!(translation_key: 'dash', locale: 'en', proposed_value: 'Dash wording')
+    admin = { 'HTTP_X_ADMIN' => 'yes' }
+    status, headers, body = request('GET', '/i18n_proofreading/dashboard/suggestions', headers: admin)
+    assert_equal 200, status, body
+    assert_includes headers['content-type'], 'json'
+    assert_includes JSON.parse(body).fetch('suggestions').map { |row| row['excerpt'] }, 'Dash wording'
+    status, _, body = request('GET', "/i18n_proofreading/dashboard/suggestions/#{record.id}", headers: admin)
+    assert_equal 200, status, body
+    assert_equal 'dash', JSON.parse(body).dig('suggestion', 'translation_key')
+    status, _, body = request('GET', '/i18n_proofreading/dashboard/suggestions/token', headers: admin)
+    assert_equal 200, status, body
   end
 
   def test_suggestions_resolve_identity_and_notification_callbacks

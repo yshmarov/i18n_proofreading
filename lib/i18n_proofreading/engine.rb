@@ -15,10 +15,6 @@ module I18nProofreading
       ActiveSupport.on_load(:before_ractorize) { I18nProofreading::RactorSupport.prepare! }
     end
 
-    rake_tasks do
-      load File.expand_path('../tasks/i18n_proofreading_tasks.rake', __dir__)
-    end
-
     initializer 'i18n_proofreading.middleware' do |app|
       app.middleware.use I18nProofreading::Middleware
     end

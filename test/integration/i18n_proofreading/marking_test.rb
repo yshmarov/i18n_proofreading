@@ -41,6 +41,22 @@ module I18nProofreading
       assert_not_includes response.body, "#{Marking::LEFT}#{Marking::RIGHT}"
     end
 
+    # The widget strips markers from the page as it loads. Text a script renders
+    # later would keep them, so it is sent without.
+    test 'leaves JSON responses unmarked' do
+      get '/sample/data', headers: SUGGESTING
+
+      assert_equal({ 'greeting' => 'Hello' }, response.parsed_body)
+      assert_equal response.body.bytesize.to_s, response.headers['Content-Length'] if response.headers['Content-Length']
+    end
+
+    test 'leaves a JSON block inside a page unmarked, and still marks the page' do
+      get '/sample', params: { json_block: 1 }, headers: SUGGESTING
+
+      assert_includes response.body, '<script type="application/json" id="labels">{"greeting":"Hello"}</script>'
+      assert_includes response.body, "<h1>Hello #{Marking::LEFT}sample.greeting#{Marking::RIGHT}</h1>"
+    end
+
     test 'marks a key looked up directly through I18n, but never a blank result' do
       Marking.enabled = true
 
