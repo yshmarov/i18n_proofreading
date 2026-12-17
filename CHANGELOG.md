@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-17
+
+### Fixed
+
+- In an app that keys its tables with uuids, suggestions were listed in random
+  order, because "newest first" went by id. It now goes by when they were made.
+
 ## [1.4.0] - 2026-12-17
 
 ### Changed
