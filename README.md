@@ -67,7 +67,7 @@ works from any app that bundles it.
 | **Layout**     | Auto-injected. Opt out and place the tag yourself if you prefer      |
 | **Auth**       | Lambdas over the raw request — Devise, Rails 8 auth, feature flags   |
 | **i18n**       | The tool's own UI ships in 27 languages, RTL mirrored                |
-| **Theme**      | Follows system light/dark                                            |
+| **Theme**      | Follows your page's CSS `color-scheme`, or the system if it has none |
 | **Turbo/CSP**  | Turbo Drive and strict nonce-based CSP (incl. `strict-dynamic`)      |
 
 ## The flow
