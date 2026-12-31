@@ -115,7 +115,7 @@ Everything is optional; a fresh install works with zero config in development. F
 | `mount_path` | `"/i18n_proofreading"` | Keep in sync with the `mount` line |
 | `on_submit` | no-op | Runs inline after save — Slack, email, a ticket |
 
-The tool's own UI ships in 27 languages, RTL mirrored, and follows system light/dark.
+The tool's own UI ships in 27 languages, RTL mirrored, and follows the page's CSS `color-scheme`, or the system's light/dark if it has none.
 
 ### Common failure modes
 
